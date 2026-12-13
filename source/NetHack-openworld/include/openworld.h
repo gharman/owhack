@@ -115,6 +115,13 @@ struct ow_state {
 #define ow_wards_warned svow.spare[2] /* bit i: hero told about ward i */
 #define OW_FARKEY       1000 /* portrec key offset for far-side gates */
 
+/* buried treasure: a chest buried in about one chunk in four, marked as a
+   cache by this value in its corpsenm field (unused for chests) */
+#define OW_CACHE_TAG    31337
+/* a treasure map's target chunk is in its corpsenm field, as
+   cx * OW_MAP_SCALE + cy; NON_PM until the map is first looked at */
+#define OW_MAP_SCALE    1000
+
 /* how the hero is arriving in the overworld (ow_arrive()) */
 enum ow_arrivals {
     OWARR_NEWGAME = 0,

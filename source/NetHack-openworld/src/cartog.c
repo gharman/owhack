@@ -1,6 +1,7 @@
 /* NetHack 5.0  cartog.c */
 /* Open-world variant: the Cartographer's instruments and talents -- the
-   sextant, the surveyor's eye, and the Celestial Sextant's charting. */
+   sextant, the surveyor's eye, the Celestial Sextant's charting -- and
+   treasure maps and buried treasure. */
 /* NetHack may be freely redistributed.  See license for details. */
 
 #include "hack.h"
@@ -325,6 +326,11 @@ survey_surroundings(void)
         surveyors_eye();
     if (carrying_celestial_sextant())
         sense_portals();
+    /* a pirate's nose for buried treasure */
+    if (Role_if(PM_PIRATE) && In_overworld
+        && reveal_caches_near(u.ux, u.uy, 5))
+        pline("Your nose for treasure twitches: there's something buried "
+              "nearby, and you mark the spot with an X.");
 }
 
 /* mark every portal of the rings next to the hero's own (and of the
@@ -388,3 +394,148 @@ invoke_charting(struct obj *obj)
 }
 
 /*cartog.c*/
+
+/* ------------------------------------------------------------------ */
+/* buried treasure                                                     */
+/* ------------------------------------------------------------------ */
+
+staticfn boolean reveal_cache(coordxy, coordxy);
+staticfn boolean sextant_sighting_ok(boolean *);
+
+/* mark a cache's spot with an X on the ground and on the hero's map;
+   FALSE if the hero knew of it already */
+staticfn boolean
+reveal_cache(coordxy x, coordxy y)
+{
+    struct engr *ep = engr_at(x, y);
+    boolean fresh = FALSE;
+
+    if (!ep) {
+        make_engr_at(x, y, "X", (char *) 0, 0L, ENGRAVE);
+        if ((ep = engr_at(x, y)) == 0)
+            return FALSE;
+        fresh = TRUE;
+    }
+    if (ep->erevealed && !fresh)
+        return FALSE;
+    ep->erevealed = 1;
+    if (cansee(x, y))
+        newsym(x, y);
+    else
+        map_engraving(ep, 1);
+    return TRUE;
+}
+
+/* mark the caches within 'rad' of <x,y> that the hero didn't know of;
+   returns how many */
+int
+reveal_caches_near(coordxy x, coordxy y, int rad)
+{
+    struct obj *otmp;
+    int n = 0;
+
+    if (!In_overworld)
+        return 0;
+    for (otmp = svl.level.buriedobjlist; otmp; otmp = otmp->nobj)
+        if (otmp->otyp == CHEST && otmp->corpsenm == OW_CACHE_TAG
+            && dist2(otmp->ox, otmp->oy, x, y) <= rad * rad
+            && reveal_cache(otmp->ox, otmp->oy))
+            n++;
+    return n;
+}
+
+/* can the hero take a sighting with a sextant just now?  sets *celestial
+   if the Celestial Sextant is the one used */
+staticfn boolean
+sextant_sighting_ok(boolean *celestial)
+{
+    *celestial = carrying_celestial_sextant();
+    if (*celestial)
+        return TRUE;
+    if (!carrying(SEXTANT) || Blind || u.uswallow || Underwater)
+        return FALSE;
+    return (boolean) (In_overworld && !ow_under_roof(u.ux, u.uy));
+}
+
+/* apply a treasure map: where its X is, and, with a sextant (or a
+   pirate's eye for such things), exactly where */
+int
+use_treasure_map(struct obj *obj)
+{
+    int cx, cy, ring, d, b;
+    coordxy x, y, tx, ty;
+    boolean celestial = FALSE, sighting, exact;
+    char where[BUFSZ];
+
+    if (Blind) {
+        You_cant("see the map.");
+        return ECMD_OK;
+    }
+    if (!svow.inited) {
+        pline("The map shows nowhere you have ever heard of.");
+        return ECMD_OK;
+    }
+    if (obj->corpsenm < 0) {
+        ring = In_overworld ? ow_ring_at(u.ux, u.uy) : depth(&u.uz);
+        if (!ow_pick_cache_chunk(ring, &cx, &cy)) {
+            pline("The map is too smudged to make out.");
+            return ECMD_TIME;
+        }
+        obj->corpsenm = cx * OW_MAP_SCALE + cy;
+    }
+    cx = obj->corpsenm / OW_MAP_SCALE, cy = obj->corpsenm % OW_MAP_SCALE;
+    tx = (coordxy) (cx * OW_CHUNK + OW_CHUNK / 2);
+    ty = (coordxy) (cy * OW_CHUNK + OW_CHUNK / 2);
+    if (Hallucination) {
+        pline("The map shows a giant X over a picture of %s.",
+              rn2(2) ? "a sandwich" : "your own face");
+        return ECMD_TIME;
+    }
+    Sprintf(where, "the %s", ow_biome_name(ow_biome_at(tx, ty)));
+    if (ow_dist(tx, ty) > 8)
+        Sprintf(eos(where), " %s of the centre of the world",
+                bearing_name(compass_bearing(OW_CX, OW_CY, tx, ty)));
+    pline("The map shows %s, in ring %d; an X marks a spot there.", where,
+          ow_ring_at(tx, ty));
+    if (!In_overworld) {
+        pline("You'll have to be out in the world to follow it.");
+        return ECMD_TIME;
+    }
+    sighting = sextant_sighting_ok(&celestial);
+    exact = Role_if(PM_PIRATE)
+            || (sighting && (celestial || Role_if(PM_CARTOGRAPHER)
+                             || Luck >= 0));
+    if (exact) {
+        if (!ow_find_cache(cx, cy, &x, &y)) {
+            pline("You find the spot, but its treasure has been dug up.");
+            return ECMD_TIME;
+        }
+        d = paces(dist2(u.ux, u.uy, x, y));
+        b = compass_bearing(u.ux, u.uy, x, y);
+        if (sighting)
+            You("take a sighting and fix the X precisely.");
+        else
+            You("know a treasure map when you see one.");
+        if (!d)
+            pline("X marks the spot, and you are standing on it!");
+        else
+            pline("It lies %d pace%s away, bearing %d (%s).", d, plur(d), b,
+                  bearing_name(b));
+        (void) reveal_cache(x, y);
+        exercise(A_WIS, TRUE);
+    } else {
+        d = shaky_distance(paces(dist2(u.ux, u.uy, tx, ty)));
+        b = shaky_bearing(compass_bearing(u.ux, u.uy, tx, ty));
+        d = max(10, ((d + 5) / 10) * 10);
+        if (!carrying(SEXTANT) && !celestial)
+            pline("Without a sextant you can only reckon that it lies "
+                  "about %d paces to the %s.", d, bearing_name(b));
+        else if (!sighting)
+            pline("You can't take a sighting here; you reckon it lies "
+                  "about %d paces to the %s.", d, bearing_name(b));
+        else
+            pline("Your sighting is unsteady: it lies roughly %d paces to "
+                  "the %s.", d, bearing_name(b));
+    }
+    return ECMD_TIME;
+}

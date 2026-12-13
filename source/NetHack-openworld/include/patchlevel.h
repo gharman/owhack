@@ -18,8 +18,8 @@
  * Incrementing EDITLEVEL can be used to force invalidation of old bones
  * and save files.
  */
-#define EDITLEVEL 4 /* open world pass 2: techniques, materials, levels,
-                      * new roles and races */
+#define EDITLEVEL 5 /* open world pass 3: wards, buried treasure and
+                      * treasure maps */
 
 /*
  * Development status possibilities.

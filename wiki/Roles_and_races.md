@@ -60,7 +60,10 @@ From SLASH'EM Extended and SlashTHEM, as in SpliceHack and Hack'EM;
 neutral or chaotic; human, gnome, orc, illithid, tortle, vampire, werewolf
 or ghost. Starts with a cutlass (scimitar), a flintlock and bullets,
 knives, a leather jacket, high boots, rum, sea biscuits, bananas, an
-oilskin sack and a ring, has a parrot or a monkey for a pet, and can swim.
+oilskin sack, a ring and a [treasure map](Buried_treasure.md), has a
+parrot or a monkey for a pet, and can swim. Pirates read treasure maps
+exactly without a sextant, and sniff out buried treasure within 5
+squares.
 Pirates hear every message in pirate speech and know many things by
 pirate names (rum, cutlass, sea biscuit, ditty bag, coffer, eye-patch;
 potions are bottles). They find more artifacts, and rise as skeletal

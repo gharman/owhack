@@ -327,6 +327,8 @@ extern int midnight(void);
 
 /* ### cartog.c ### */
 
+extern int use_treasure_map(struct obj *) NONNULLARG1;
+extern int reveal_caches_near(coordxy, coordxy, int);
 extern int use_sextant(struct obj *) NONNULLARG1;
 extern void survey_surroundings(void);
 extern int invoke_charting(struct obj *) NONNULLARG1;
@@ -2456,6 +2458,8 @@ extern boolean ow_magic_crossing_ok(int, int, int, int);
 extern boolean ow_rect_on_wall(int, int, int, int);
 extern void ow_note_portal_entry(xint16, coordxy, coordxy);
 extern boolean ow_took_far_gate(void);
+extern boolean ow_pick_cache_chunk(int, int *, int *);
+extern boolean ow_find_cache(int, int, coordxy *, coordxy *);
 extern boolean u_in_gehennom(void);
 extern void ow_levtele_within(int);
 extern boolean ow_under_roof(coordxy, coordxy);

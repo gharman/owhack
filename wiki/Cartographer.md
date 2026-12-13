@@ -108,7 +108,7 @@ See [Techniques](Techniques.md#cartographer) for full details.
 
 | XL | Technique | In short |
 |---|---|---|
-| 1 | **survey** | maps the terrain within 8 + XL/2 squares, and traps within half that; recharges in 250 − 5×XL turns (at least 50) |
+| 1 | **survey** | maps the terrain within 8 + XL/2 squares, and traps within half that, and marks [buried treasure](Buried_treasure.md) there; recharges in 250 − 5×XL turns (at least 50) |
 | 3 | **triangulate** | tells you the direction and distance of the nearest magic portal (and where it leads) and the nearest town, and marks them on your map; in a branch, the nearest way out; recharges in 300 turns |
 | 8 | **waymark** | sets a waymark where you stand; later, use it again to step straight back to it from anywhere on the same level (the open world is one level); recharges in 1000 − 20×XL turns (at least 200) after a return |
 

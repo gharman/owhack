@@ -29,6 +29,8 @@ variants, plus a new role and a new race of its own.
   * Artifacts: [The Celestial Sextant](Celestial_Sextant.md) (quest) and
     [Pathfinder](Pathfinder.md) (gift).
   * [Sextant](Sextant.md): the new tool.
+* **[Buried treasure](Buried_treasure.md)**: caches buried in the open
+  world, and the treasure maps that lead to them.
 * **[Ghost](Ghost_race.md)**: the new race, a restless spirit that drifts
   through walls.
 * **[Techniques](Techniques.md)**: the `#technique` system as this build has

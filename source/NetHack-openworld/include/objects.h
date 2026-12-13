@@ -1034,7 +1034,7 @@ TOOL("stethoscope",         NoDes, 1, 0, 0, 0, 25,  4, 75, IRON, HI_METAL,
                                                                 STETHOSCOPE),
 TOOL("tinning kit",         NoDes, 1, 0, 0, 1, 15,100, 30, IRON, HI_METAL,
                                                                 TINNING_KIT),
-TOOL("tin opener",          NoDes, 1, 0, 0, 0, 35,  4, 30, IRON, HI_METAL,
+TOOL("tin opener",          NoDes, 1, 0, 0, 0, 30,  4, 30, IRON, HI_METAL,
                                                                 TIN_OPENER),
 TOOL("can of grease",       NoDes, 1, 0, 0, 1, 15, 15, 20, IRON, HI_METAL,
                                                                 CAN_OF_GREASE),
@@ -1046,6 +1046,10 @@ TOOL("magic marker",        NoDes, 1, 0, 1, 1, 15,  2, 50, PLASTIC, CLR_RED,
 /* a navigator's instrument for taking sightings of the sky (see cartog.c) */
 TOOL("sextant",             NoDes, 1, 0, 0, 0,  5, 10,100, COPPER, HI_COPPER,
                                                                 SEXTANT),
+/* leads to a cache of buried treasure in the open world (see cartog.c);
+   the cache's chunk is kept in obj->corpsenm */
+TOOL("treasure map",        NoDes, 1, 0, 0, 0,  5,  1, 50, PAPER, HI_PAPER,
+                                                                TREASURE_MAP),
 /* traps */
 TOOL("land mine",           NoDes, 1, 0, 0, 0, 0, 200,180, IRON, CLR_RED,
                                                                 LAND_MINE),

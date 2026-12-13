@@ -110,6 +110,9 @@ Added:
   vampire, werewolf and doppelganger (Slash'EM), and the new
   [ghost](wiki/Ghost_race.md), which drifts through walls. See
   [Roles and races](wiki/Roles_and_races.md).
+* [Buried treasure](wiki/Buried_treasure.md): chests buried across the
+  open world, found with treasure maps (exact with a sextant), a
+  Cartographer's survey or a Pirate's nose.
 * [Techniques](wiki/Techniques.md) for every role but the Tourist, and for
   most races (`#technique`).
 * Object materials from xNetHack, with EvilHack's rules: weapons and armor

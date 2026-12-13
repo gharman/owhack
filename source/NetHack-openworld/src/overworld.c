@@ -50,6 +50,9 @@ staticfn void ow_portal_pos(const struct ow_ringinfo *, int, int *, int *);
 staticfn void ow_make_portal_sites(int, int, int, int);
 staticfn void ow_structures(int, int, int, int, int, int);
 staticfn void ow_populate(int, int, int, int, int, int);
+staticfn boolean ow_chunk_has_cache(int, int);
+staticfn void ow_bury_cache(int, int, int, int, int, int);
+staticfn void ow_fill_cache(struct obj *, int);
 staticfn boolean ow_open_spot(int, int);
 staticfn boolean ow_rect_clear(int, int, int, int, boolean);
 staticfn boolean ow_find_spot(int, int, int, int, coord *, boolean);
@@ -1815,6 +1818,8 @@ ow_gen_chunk(int cx, int cy)
     }
     c3 = clock();
     ow_populate(cx, cy, x0, y0, x1, y1);
+    if (!plaza)
+        ow_bury_cache(cx, cy, x0, y0, x1, y1);
     c4 = clock();
     nhUse(h);
     ow_gen_depth = 0;
@@ -2720,6 +2725,159 @@ ow_structures(int cx, int cy, int x0, int y0, int x1, int y1)
 
 /* ------------------------------------------------------------------ */
 /* population                                                          */
+
+/* ------------------------------------------------------------------ */
+/* buried treasure                                                     */
+/* ------------------------------------------------------------------ */
+
+/* does chunk <cx,cy> have a cache buried in it?  (decided by the terrain
+   seed alone, so that a treasure map can point to land not made yet) */
+staticfn boolean
+ow_chunk_has_cache(int cx, int cy)
+{
+    int mx = cx * OW_CHUNK + OW_CHUNK / 2, my = cy * OW_CHUNK + OW_CHUNK / 2,
+        b;
+
+    if (!svow.inited || cx < 0 || cy < 0 || cx >= OW_NCHUNKS
+        || cy >= OW_NCHUNKS || ow_dist(mx, my) < 24)
+        return FALSE;
+    b = ow_biome_at(mx, my);
+    if (b == OWB_EDGE || b == OWB_BARRIER || b == OWB_WARD || b == OWB_PLAZA)
+        return FALSE;
+    return (boolean) ((ow_hash(cx, cy, 2207) % 4) == 0);
+}
+
+/* stock a cache's chest; the deeper, the richer */
+staticfn void
+ow_fill_cache(struct obj *box, int ring)
+{
+    struct obj *otmp;
+    int i, n;
+
+    otmp = mksobj(GOLD_PIECE, FALSE, FALSE);
+    otmp->quan = (long) (ring * (10 + rn2(21)) + rnd(20));
+    otmp->owt = weight(otmp);
+    (void) add_to_container(box, otmp);
+    for (i = rn2(2 + ring / 6); i > 0; i--) {
+        /* gems or glass, never rocks or gray stones */
+        otmp = mkobj(GEM_CLASS, FALSE);
+        if (otmp->otyp == ROCK || is_graystone(otmp)) {
+            dealloc_obj(otmp);
+            otmp = mksobj(rnd_class(FIRST_REAL_GEM, LAST_REAL_GEM + 9),
+                          FALSE, FALSE);
+        }
+        (void) add_to_container(box, otmp);
+    }
+    for (n = 1 + !rn2(3); n > 0; n--) {
+        static const char deep[] = { RING_CLASS, WAND_CLASS, AMULET_CLASS,
+                                     POTION_CLASS, SCROLL_CLASS },
+                          shallow[] = { POTION_CLASS, SCROLL_CLASS,
+                                        ARMOR_CLASS, WEAPON_CLASS,
+                                        TOOL_CLASS, RING_CLASS };
+        char oclass = (ring >= 8 && !rn2(2))
+                          ? deep[rn2(ring >= 12 ? 5 : 2)]
+                          : shallow[rn2(ring >= 5 ? 6 : 5)];
+
+        (void) add_to_container(box, mkobj(oclass, TRUE));
+    }
+    box->owt = weight(box);
+}
+
+/* bury chunk <cx,cy>'s cache, if it has one, on open ground: not on a
+   road, in a building or under water */
+staticfn void
+ow_bury_cache(int cx, int cy, int x0, int y0, int x1, int y1)
+{
+    unsigned h;
+    int r, i, x, y, sx, sy;
+    struct obj *box;
+
+    if (!ow_chunk_has_cache(cx, cy))
+        return;
+    h = ow_hash(cx, cy, 2211);
+    sx = x0 + 4 + (int) (h % (OW_CHUNK - 8));
+    sy = y0 + 4 + (int) ((h >> 8) % (OW_CHUNK - 8));
+    for (r = 0; r <= 12; r++)
+        for (i = 0; i < 8 * r + 1; i++) {
+            x = sx + (r ? rn2(2 * r + 1) - r : 0);
+            y = sy + (r ? rn2(2 * r + 1) - r : 0);
+            if (x < max(x0, 1) || x > x1 || y < y0 || y > y1)
+                continue;
+            if (levl[x][y].typ != ROOM || levl[x][y].roomno
+                || levl[x][y].flavor == OWF_PAVED
+                || levl[x][y].flavor == OWF_MARBLE || ow_on_road(x, y)
+                || t_at(x, y) || engr_at(x, y) || OBJ_AT(x, y))
+                continue;
+            box = mksobj(CHEST, FALSE, FALSE);
+            box->corpsenm = OW_CACHE_TAG;
+            box->olocked = !rn2(3);
+            ow_fill_cache(box, ow_ring_at(x, y));
+            box->ox = x, box->oy = y;
+            add_to_buried(box);
+            return;
+        }
+}
+
+/* where in chunk <cx,cy> its cache lies, if it is still buried there;
+   makes the land there first if need be (only in the overworld) */
+boolean
+ow_find_cache(int cx, int cy, coordxy *ox, coordxy *oy)
+{
+    struct obj *otmp;
+    int x0 = cx * OW_CHUNK, y0 = cy * OW_CHUNK;
+
+    if (!In_overworld || !ow_chunk_has_cache(cx, cy))
+        return FALSE;
+    if (!svow.genmap[cx][cy])
+        ow_ensure_generated(x0 + OW_CHUNK / 2, y0 + OW_CHUNK / 2);
+    for (otmp = svl.level.buriedobjlist; otmp; otmp = otmp->nobj)
+        if (otmp->otyp == CHEST && otmp->corpsenm == OW_CACHE_TAG
+            && otmp->ox >= x0 && otmp->ox < x0 + OW_CHUNK
+            && otmp->oy >= y0 && otmp->oy < y0 + OW_CHUNK) {
+            *ox = otmp->ox, *oy = otmp->oy;
+            return TRUE;
+        }
+    return FALSE;
+}
+
+/* choose the cache a new treasure map leads to: one near ring 'ring', not
+   yet dug up as far as is known */
+boolean
+ow_pick_cache_chunk(int ring, int *pcx, int *pcy)
+{
+    int tries, r, x, y, cx, cy;
+    struct obj *otmp;
+
+    if (!svow.inited)
+        return FALSE;
+    for (tries = 0; tries < 200; tries++) {
+        r = ring + rn2(3) - 1;
+        if (r < 2)
+            r = 2;
+        if (r > svow.max_ring - 1)
+            r = svow.max_ring - 1;
+        ow_polar((r - 1) * OW_RING_WIDTH + rn2(OW_RING_WIDTH), rn2(360), &x,
+                 &y);
+        cx = x / OW_CHUNK, cy = y / OW_CHUNK;
+        if (!ow_chunk_has_cache(cx, cy))
+            continue;
+        if (svow.genmap[cx][cy] && In_overworld) {
+            /* made already: only if its chest is still in the ground */
+            boolean there = FALSE;
+
+            for (otmp = svl.level.buriedobjlist; otmp; otmp = otmp->nobj)
+                if (otmp->otyp == CHEST && otmp->corpsenm == OW_CACHE_TAG
+                    && otmp->ox / OW_CHUNK == cx && otmp->oy / OW_CHUNK == cy)
+                    there = TRUE;
+            if (!there)
+                continue;
+        }
+        *pcx = cx, *pcy = cy;
+        return TRUE;
+    }
+    return FALSE;
+}
+
 /* ------------------------------------------------------------------ */
 
 staticfn void
@@ -3697,6 +3855,22 @@ ow_debug_dump(int cx, int cy, int rx, int ry)
                 fprintf(fp, "badengr %d,%d typ %d \"%s\"\n", ep->engr_x,
                         ep->engr_y, levl[ep->engr_x][ep->engr_y].typ,
                         ep->engr_txt[actual_text]);
+    }
+    {
+        struct engr *ep;
+        struct obj *otmp;
+
+        for (ep = head_engr; ep; ep = ep->nxt_engr)
+            if (!strcmp(ep->engr_txt[actual_text], "X"))
+                fprintf(fp, "xmark %d,%d revealed=%d\n", ep->engr_x,
+                        ep->engr_y, (int) ep->erevealed);
+        for (otmp = svl.level.buriedobjlist; otmp; otmp = otmp->nobj)
+            if (otmp->corpsenm == OW_CACHE_TAG
+                && abs(otmp->ox - cx) <= rx && abs(otmp->oy - cy) <= ry)
+                fprintf(fp, "cache %d,%d\n", otmp->ox, otmp->oy);
+        for (otmp = svl.level.objects[cx][cy]; otmp; otmp = otmp->nexthere)
+            fprintf(fp, "here %s%s\n", OBJ_NAME(objects[otmp->otyp]),
+                    otmp->corpsenm == OW_CACHE_TAG ? " (cache)" : "");
     }
     for (x = 0; x < gn.nsubroom; x++) {
         struct mkroom *r = &gs.subrooms[x];

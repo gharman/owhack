@@ -268,6 +268,8 @@ mk_mplayer(struct permonst *ptr, coordxy x, coordxy y, boolean special)
             if (rn2(3))
                 armor = LEATHER_JACKET;
             (void) mongets(mtmp, POT_BOOZE);
+            if (!rn2(3))
+                (void) mongets(mtmp, TREASURE_MAP);
             break;
         case PM_CLERIC:
             if (rn2(2))

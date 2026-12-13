@@ -99,7 +99,8 @@ Tortles have their shell (`#monster`) instead.
 
 *You survey your surroundings.* Maps the terrain within **8 + XL/2**
 squares of you, as magic mapping would, and finds the traps within half
-that distance. Works in the dark and while blind (*You pace out your
+that distance. In the open world it also marks any cache of
+[buried treasure](Buried_treasure.md) in that radius with an X. Works in the dark and while blind (*You pace out your
 surroundings and feel your way around.*), not while engulfed or under
 water. On levels that can't be magic-mapped the lie of the land defies
 you (the technique is still used). **Recharges in 250 − 5 × XL turns**, at

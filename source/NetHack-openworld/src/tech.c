@@ -4409,6 +4409,9 @@ tech_survey(void)
     else
         You("survey your surroundings.");
     do_survey_mapping(u.ux, u.uy, radius, radius / 2);
+    if (In_overworld && reveal_caches_near(u.ux, u.uy, radius))
+        pline("You notice where the earth has been disturbed, and mark %s.",
+              "it with an X");
     return 1;
 }
 

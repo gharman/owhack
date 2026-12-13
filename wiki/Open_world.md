@@ -62,6 +62,9 @@ The world is made of zones, which get harsher with depth:
   stronger than monsters wandering in at that depth would be.
 * **Treasure vaults**, with their guards, are sealed inside mountains.
   Beyond depth 10 one of them may hold the portal to Fort Ludios.
+* **[Buried treasure](Buried_treasure.md)**: a chest in about one stretch
+  of land in four, found with treasure maps, a Cartographer's survey or a
+  Pirate's nose.
 
 ## Monsters only act near you
 

@@ -217,6 +217,7 @@ static const struct trobj Pirate[] = {
 #define PIR_TOOL 9
     { OILSKIN_SACK, 0, TOOL_CLASS, 1, 1, 0 },
     { BULLET, 0, WEAPON_CLASS, 8, 11, 0 },
+    { TREASURE_MAP, 0, TOOL_CLASS, 1, 1, 0 },
     { 0, 0, 0, 0, 0, 0 }
 };
 static const struct trobj Priest[] = {

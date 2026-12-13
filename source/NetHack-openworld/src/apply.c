@@ -4544,6 +4544,9 @@ doapply(void)
     case MAGIC_MARKER:
         res = dowrite(obj);
         break;
+    case TREASURE_MAP:
+        res = use_treasure_map(obj);
+        break;
     case SEXTANT:
         res = use_sextant(obj);
         break;

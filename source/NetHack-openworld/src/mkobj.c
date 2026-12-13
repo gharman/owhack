@@ -1016,6 +1016,9 @@ mksobj_init(struct obj **obj, boolean artif)
         break;
     case TOOL_CLASS:
         switch (otmp->otyp) {
+        case TREASURE_MAP:
+            otmp->corpsenm = NON_PM; /* its cache is chosen when read */
+            break;
         case TALLOW_CANDLE:
         case WAX_CANDLE:
             otmp->spe = 1;

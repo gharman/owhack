@@ -50,6 +50,13 @@ is zero or better. With negative Luck, other roles get a reading that is
 somewhat off: distances by up to a fifth or so (plus or minus 2), bearings
 by up to 30°.
 
+## Treasure maps
+
+A sextant is what turns a [treasure map](Buried_treasure.md#treasure-maps)
+into an exact spot: with one (and the sky), reading the map fixes its X
+precisely and marks it on your map. Without one you only get a rough
+idea of where it is.
+
 ## The Celestial Sextant
 
 The Cartographer's quest artifact, [the Celestial

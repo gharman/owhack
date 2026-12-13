@@ -755,6 +755,16 @@ doconsult(struct monst *oracl)
         boolean cheapskate = u_pay < major_cost;
 
         outoracle(cheapskate, TRUE);
+        /* open world: she may also hand over a treasure map */
+        if (!cheapskate && svow.inited && !rn2(3)) {
+            struct obj *tmap = mksobj(TREASURE_MAP, TRUE, FALSE);
+
+            pline("The Oracle also presses a weathered map into your %s.",
+                  body_part(HAND));
+            (void) hold_another_object(tmap, "Oops!  %s to the floor!",
+                                       The(aobjnam(tmap, "slip")),
+                                       (const char *) 0);
+        }
         if (!cheapskate && !u.uevent.major_oracle)
             add_xpts = u_pay / (u.uevent.minor_oracle ? 25 : 10);
         /* ~100 pts if very 1st, ~40 pts if minor already done */
