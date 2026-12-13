@@ -26,7 +26,8 @@ variants, plus a new role and a new race of its own.
   the open world.
   * [The Cartographer quest](Cartographer_quest.md): Anaximander, the
     Hall of Charts, the Edge of the Map, Asterion's Labyrinth.
-  * Artifacts: [The Celestial Sextant](Celestial_Sextant.md) (quest) and
+  * Artifacts: [The Celestial Sextant](Celestial_Sextant.md) (quest),
+    [David's Sling](Davids_Sling.md) (first gift) and
     [Pathfinder](Pathfinder.md) (gift).
   * [Sextant](Sextant.md): the new tool.
 * **[Buried treasure](Buried_treasure.md)**: caches buried in the open

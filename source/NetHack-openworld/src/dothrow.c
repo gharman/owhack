@@ -65,6 +65,12 @@ multishot_class_bonus(
         if (skill == -P_SHURIKEN)
             multishot++;
         break;
+    case PM_CARTOGRAPHER:
+        /* a surveyor's sling: a stone for every mark */
+        if (skill == -P_SLING && launcher && launcher->otyp == SLING
+            && P_SKILL(P_SLING) >= P_SKILLED)
+            multishot++;
+        break;
     case PM_RANGER:
         /* arbitrary; encourage use of other missiles beside daggers */
         if (skill != P_DAGGER)
@@ -2424,6 +2430,8 @@ thitmonst(
                 tmp += weapon_hit_bonus(uwep);
                 if (uwep->oartifact)
                     tmp += spec_abon(uwep, mon);
+                if (davids_sling_bonus(mon))
+                    tmp += rnd(5);
                 /*
                  * Elves and Samurais are highly trained w/bows,
                  * especially their own special types of bow.

@@ -3983,6 +3983,14 @@ ow_debug_dump(int cx, int cy, int rx, int ry)
             if (otmp->corpsenm == OW_CACHE_TAG
                 && abs(otmp->ox - cx) <= rx && abs(otmp->oy - cy) <= ry)
                 fprintf(fp, "cache %d,%d\n", otmp->ox, otmp->oy);
+        {
+            struct monst *mtmp;
+
+            for (mtmp = fmon; mtmp; mtmp = mtmp->nmon)
+                if (!DEADMONSTER(mtmp) && distu(mtmp->mx, mtmp->my) <= 8)
+                    fprintf(fp, "near %d,%d %d %s\n", mtmp->mx - u.ux,
+                            mtmp->my - u.uy, mtmp->mhp, mtmp->data->pmnames[NEUTRAL]);
+        }
         for (otmp = svl.level.objects[cx][cy]; otmp; otmp = otmp->nexthere)
             fprintf(fp, "here %s%s\n", OBJ_NAME(objects[otmp->otyp]),
                     otmp->corpsenm == OW_CACHE_TAG ? " (cache)" : "");

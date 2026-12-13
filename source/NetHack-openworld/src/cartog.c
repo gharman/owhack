@@ -14,7 +14,6 @@ staticfn int shaky_distance(int);
 staticfn int shaky_bearing(int);
 staticfn void sighting_report(winid, coordxy, coordxy, boolean, boolean);
 staticfn const char *dungeon_title(xint16, char *);
-staticfn boolean carrying_celestial_sextant(void);
 staticfn void surveyors_eye(void);
 staticfn void sense_portals(void);
 staticfn int chart_nearby_portals(void);
@@ -237,7 +236,7 @@ use_sextant(struct obj *obj)
 }
 
 /* is the hero carrying the Celestial Sextant? */
-staticfn boolean
+boolean
 carrying_celestial_sextant(void)
 {
     struct obj *otmp;

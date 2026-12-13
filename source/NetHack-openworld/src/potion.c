@@ -94,6 +94,12 @@ make_confused(long xtime, boolean talk)
 
     if (Unaware)
         talk = FALSE;
+    /* the Celestial Sextant keeps its bearer's head clear */
+    if (xtime && !old && carrying_celestial_sextant()) {
+        if (talk)
+            You_feel("momentarily muddled, but the stars steady you.");
+        return;
+    }
 
     if (!xtime && old) {
         if (talk)
@@ -112,6 +118,12 @@ make_stunned(long xtime, boolean talk)
 
     if (Unaware)
         talk = FALSE;
+    /* the Celestial Sextant keeps its bearer's feet steady */
+    if (xtime && !old && carrying_celestial_sextant()) {
+        if (talk)
+            You("wobble for a moment, but the stars steady you.");
+        return;
+    }
 
     if (!xtime && old) {
         if (talk)
@@ -1043,6 +1055,11 @@ peffect_sickness(struct obj *otmp)
 staticfn void
 peffect_confusion(struct obj *otmp)
 {
+    if (!Confusion && carrying_celestial_sextant()) {
+        You_feel("momentarily muddled, but the stars steady you.");
+        gp.potion_unkn++;
+        return;
+    }
     if (!Confusion) {
         if (Hallucination) {
             pline("What a trippy feeling!");

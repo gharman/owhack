@@ -6,7 +6,9 @@
 > whoever wields it and can be invoked to cross the world in a single
 > stride.*
 
-**Pathfinder** is the [Cartographer](Cartographer.md)'s sacrifice gift.
+**Pathfinder** is the [Cartographer](Cartographer.md)'s second sacrifice
+gift, after [David's Sling](Davids_Sling.md). It is neutral, so only a
+neutral Cartographer is given it as a role gift.
 
 | | |
 |---|---|

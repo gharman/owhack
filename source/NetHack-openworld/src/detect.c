@@ -1521,6 +1521,33 @@ do_survey_mapping(coordxy cx, coordxy cy, int radius, int trapradius)
     exercise(A_WIS, TRUE);
 }
 
+/* an experienced Cartographer's survey also notes the creatures within
+   'radius' of <cx,cy>; returns how many */
+int
+survey_monsters(coordxy cx, coordxy cy, int radius)
+{
+    struct monst *mtmp;
+    int n = 0;
+
+    for (mtmp = fmon; mtmp; mtmp = mtmp->nmon) {
+        if (DEADMONSTER(mtmp) || PARKEDMONSTER(mtmp)
+            || dist2(mtmp->mx, mtmp->my, cx, cy) > radius * radius)
+            continue;
+        map_monst(mtmp, TRUE);
+        n++;
+    }
+    if (n) {
+        if (!u.uswallow)
+            display_self();
+        You("note where the creatures about you are.");
+        EDetect_monsters |= I_SPECIAL;
+        browse_map(TER_DETECT | TER_MON, "creature of interest");
+        EDetect_monsters &= ~I_SPECIAL;
+        map_redisplay();
+    }
+    return n;
+}
+
 /* clairvoyance */
 void
 do_vicinity_map(

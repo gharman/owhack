@@ -969,6 +969,15 @@ hitum(struct monst *mon, struct attack *uattk)
     return malive;
 }
 
+/* does David's Sling, wielded by the hero, give its bonus against mon?
+   only against something bigger than the hero */
+boolean
+davids_sling_bonus(struct monst *mon)
+{
+    return (boolean) (uwep && uwep->oartifact == ART_DAVIDS_SLING
+                      && mon->data->msize > gy.youmonst.data->msize);
+}
+
 /* general "damage monster" routine; return True if mon still alive */
 boolean
 hmon(struct monst *mon,
@@ -1271,6 +1280,16 @@ hmon_hitmon_weapon_melee(
             else if (Race_if(PM_ELF) && tech_inuse(T_FLURRY)
                      && objects[obj->otyp].oc_skill == -P_BOW)
                 hmd->dmg++;
+            /* David's Sling against something bigger than you */
+            if (davids_sling_bonus(mon)) {
+                hmd->dmg += rnd(10);
+                if (is_giant(mon->data) && !unique_corpstat(mon->data)
+                    && !rn2(20)) {
+                    pline("%s strikes %s square on the forehead!",
+                          The(xname(obj)), mon_nam(mon));
+                    hmd->dmg = max(hmd->dmg, mon->mhp + 1);
+                }
+            }
             hmd->train_weapon_skill = (hmd->dmg > 0);
         }
         if (obj->opoisoned && is_poisonable(obj))
@@ -1676,7 +1695,12 @@ hmon_hitmon_dmg_recalc(struct _hitmon_data *hmd, struct obj *obj)
            hero is simply bashing with one of those and does not apply
            to jousting because lances are one-handed */
         if (hmd->thrown != HMON_THROWN
-            || !obj || !uwep || !ammo_and_launcher(obj, uwep)) {
+            || !obj || !uwep || !ammo_and_launcher(obj, uwep)
+            /* a Cartographer puts an arm into a sling, and so does
+               anyone using David's Sling */
+            || (uwep->otyp == SLING
+                && (Role_if(PM_CARTOGRAPHER)
+                    || uwep->oartifact == ART_DAVIDS_SLING))) {
             strbonus = dbon();
             absbonus = abs(strbonus);
             if (hmd->twohits)

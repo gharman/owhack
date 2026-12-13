@@ -19,13 +19,17 @@ beside him at the heart of the Labyrinth.
 | Role | Cartographer |
 | Intelligent | yes |
 | Cost | 3500 zm |
-| When carried | magic resistance; senses magic portals nearby |
+| When carried | magic resistance; stun and confusion resistance; senses magic portals nearby |
 | When applied | a perfect sighting, anywhere |
 | When invoked | charting |
 
 ## Powers
 
 * **Carried: magic resistance.**
+* **Carried: a clear head and steady feet.** While you carry it you can't
+  be newly stunned or confused (*You wobble for a moment, but the stars
+  steady you.*). It doesn't cure a stun or confusion you already had
+  when you picked it up.
 * **Carried: portal sense.** Each time you move, magic portals within the
   surrounding area (the same ~120 × 60 squares that "whole level" effects
   cover in the open world) that you haven't already got on your map are

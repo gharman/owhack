@@ -4412,6 +4412,9 @@ tech_survey(void)
     if (In_overworld && reveal_caches_near(u.ux, u.uy, radius))
         pline("You notice where the earth has been disturbed, and mark %s.",
               "it with an X");
+    /* from experience level 14, the creatures about as well */
+    if (u.ulevel >= 14 && !Blind)
+        (void) survey_monsters(u.ux, u.uy, radius);
     return 1;
 }
 

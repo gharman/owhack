@@ -118,6 +118,17 @@ static NEARDATA struct artifact artilist[] = {
       0, 8, 1500L, NO_COLOR, CLEAVER),
 
     /*
+     *      David's Sling, the Cartographers' first gift, makes its stones
+     *      fly truer and hit harder against anything bigger than the one
+     *      who slings them, and now and then drops a giant outright (see
+     *      dothrow.c and uhitm.c).  It is unaligned, so every Cartographer
+     *      may be granted it.
+     */
+    A("David's Sling", SLING, SPFX_RESTR, 0, 0,
+      NO_ATTK, NO_DFNS, NO_CARY, 0, A_NONE, PM_CARTOGRAPHER, NON_PM,
+      0, 7, 2000L, NO_COLOR, DAVIDS_SLING),
+
+    /*
      *      Pathfinder, the Cartographers' walking staff, quickens the step
      *      of whoever wields it and can be invoked to cross the world in
      *      a single stride (a controlled level teleport).

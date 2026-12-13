@@ -21,7 +21,7 @@ marked.
 | Quest leader | [Anaximander](Cartographer_quest.md#anaximander), Master of the Society of Cartographers |
 | Quest nemesis | [Asterion](Cartographer_quest.md#asterion), the Minotaur of the Labyrinth |
 | Quest artifact | [The Celestial Sextant](Celestial_Sextant.md) |
-| Gift artifact | [Pathfinder](Pathfinder.md) |
+| Gift artifacts | [David's Sling](Davids_Sling.md) (first), then [Pathfinder](Pathfinder.md) (neutral) |
 
 ## Starting inventory
 
@@ -77,6 +77,17 @@ behind, see [Ghost](Ghost_race.md#starting-out).
 | knife, club, unicorn horn, bare hands, matter spells, enchantment spells | Basic |
 
 Divination starts at Basic, and so does riding, thanks to the pony.
+
+### The sling
+
+Cartographers are the best slingers in the game:
+
+* stones, gems and rocks fired from a sling add the Cartographer's
+  **Strength damage bonus** (other roles get none from a launcher);
+* at **Skilled or Expert** in sling, a Cartographer fires **one more stone**
+  per volley at most;
+* [David's Sling](Davids_Sling.md), the first gift, adds +d5 to hit and
+  +d10 damage against anything bigger than you, and drops giants.
 
 ## Intrinsics
 
@@ -134,18 +145,23 @@ See [Techniques](Techniques.md#cartographer) for full details.
 
 | XL | Technique | In short |
 |---|---|---|
-| 1 | **survey** | maps the terrain within 8 + XL/2 squares, and traps within half that, and marks [buried treasure](Buried_treasure.md) there; recharges in 250 − 5×XL turns (at least 50) |
+| 1 | **survey** | maps the terrain within 8 + XL/2 squares, and traps within half that, and marks [buried treasure](Buried_treasure.md) there; from XL 14, also shows the creatures in that radius; recharges in 250 − 5×XL turns (at least 50) |
 | 3 | **triangulate** | tells you the direction and distance of the nearest magic portal (and where it leads) and the nearest town, and marks them on your map; in a branch, the nearest way out; recharges in 300 turns |
 | 8 | **waymark** | sets a waymark where you stand; later, use it again to step straight back to it from anywhere on the same level (the open world is one level); recharges in 1000 − 20×XL turns (at least 200) after a return |
 
 ## Artifacts
 
 * **[The Celestial Sextant](Celestial_Sextant.md)** (quest artifact): a
-  perfect sextant that works anywhere. Carried, it gives magic resistance
-  and marks nearby magic portals on your map; invoked, it maps the
+  perfect sextant that works anywhere. Carried, it gives magic resistance,
+  keeps you from being stunned or confused, and marks nearby magic portals
+  on your map; invoked, it maps the
   neighbourhood and marks every portal of your ring and the rings on
   either side.
-* **[Pathfinder](Pathfinder.md)** (gift artifact, quarterstaff): +d5 to
+* **[David's Sling](Davids_Sling.md)** (first gift, any alignment): +d5 to
+  hit and +d10 damage for stones fired at anything bigger than you; one
+  hit in twenty drops a giant outright.
+* **[Pathfinder](Pathfinder.md)** (second gift for neutrals,
+  quarterstaff): +d5 to
   hit, +d6 damage, makes you fast while wielded; invoked, a controlled
   level teleport (in the open world, pick a ring).
 

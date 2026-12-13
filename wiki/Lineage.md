@@ -43,8 +43,9 @@ followed and where this build departs from it.
   See [The open world](Open_world.md).
 * **The [Cartographer](Cartographer.md)** role, its
   [quest](Cartographer_quest.md), the [Celestial
-  Sextant](Celestial_Sextant.md), [Pathfinder](Pathfinder.md) and the
-  [sextant](Sextant.md).
+  Sextant](Celestial_Sextant.md), [David's Sling](Davids_Sling.md),
+  [Pathfinder](Pathfinder.md) and the [sextant](Sextant.md).
+* **[Buried treasure](Buried_treasure.md)** and treasure maps.
 * **The [ghost](Ghost_race.md)** race.
 * The techniques survey, triangulate, waymark, haunt, slip free, mind
   blast and hold breath (see [Techniques](Techniques.md)), and the

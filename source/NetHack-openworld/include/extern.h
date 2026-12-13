@@ -328,6 +328,7 @@ extern int midnight(void);
 /* ### cartog.c ### */
 
 extern int use_treasure_map(struct obj *) NONNULLARG1;
+extern boolean carrying_celestial_sextant(void);
 extern int reveal_caches_near(coordxy, coordxy, int);
 extern int use_sextant(struct obj *) NONNULLARG1;
 extern void survey_surroundings(void);
@@ -559,6 +560,7 @@ extern void use_crystal_ball(struct obj **) NONNULLARG1;
 extern void show_map_spot(coordxy, coordxy, boolean);
 extern void do_mapping(void);
 extern void do_vicinity_map(struct obj *);
+extern int survey_monsters(coordxy, coordxy, int);
 extern void do_survey_mapping(coordxy, coordxy, int, int);
 extern void cvt_sdoor_to_door(struct rm *) NONNULLARG1;
 extern int findit(void);
@@ -3661,6 +3663,7 @@ extern int find_roll_to_hit(struct monst *, uchar, struct obj *,
                             int *, int *) NONNULLARG145;
 extern boolean force_attack(struct monst *, boolean) NONNULLARG1;
 extern boolean do_attack(struct monst *) NONNULLARG1;
+extern boolean davids_sling_bonus(struct monst *) NONNULLARG1;
 extern boolean hmon(struct monst *, struct obj *, int, int) NONNULLARG1;
 extern boolean shade_miss(struct monst *, struct monst *, struct obj *,
                           boolean, boolean) NONNULLARG12;
