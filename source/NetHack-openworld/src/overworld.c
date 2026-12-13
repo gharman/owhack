@@ -175,6 +175,334 @@ ow_past_barrier(int x, int y)
     return (boolean) (svow.inited && ow_dist(x, y) >= ow_barrier_r0());
 }
 
+/* ------------------------------------------------------------------ */
+/* wards (see openworld.h)                                             */
+/* ------------------------------------------------------------------ */
+
+/* the levels that a ward is built around, nearest the centre first */
+static const char *const ow_crossing_names[] = {
+    "The Oracle", "Asmodeus' Lair", "Juiblex's Swamp", "Baalzebub's Lair",
+    "Orcus Town",
+};
+
+/* the wards of this game, worked out from the rings and cached (they
+   aren't saved: they follow from svow.rings) */
+static struct {
+    unsigned long seed; /* svow.seed they were worked out for */
+    xint16 nrings;
+    boolean inited, on;
+    int n;
+    int ring[OW_MAXWARDS]; /* ward i lies between ring[i] and ring[i]+1 */
+    xint16 dnum[OW_MAXWARDS]; /* the level that crosses it */
+} ow_wardc;
+
+staticfn void ow_wards_load(void);
+
+staticfn void
+ow_wards_load(void)
+{
+    int i, j, r, ring;
+    xint16 dn;
+
+    if (ow_wardc.seed == svow.seed && ow_wardc.nrings == svow.nrings
+        && ow_wardc.inited == svow.inited
+        && ow_wardc.on == (ow_wards_on != 0L))
+        return;
+    ow_wardc.seed = svow.seed;
+    ow_wardc.nrings = svow.nrings;
+    ow_wardc.inited = svow.inited;
+    ow_wardc.on = (ow_wards_on != 0L);
+    ow_wardc.n = 0;
+    if (!svow.inited || !ow_wards_on)
+        return;
+    for (i = 0; i < SIZE(ow_crossing_names); i++) {
+        if ((dn = (xint16) ow_dnum_named(ow_crossing_names[i])) < 0)
+            continue;
+        for (r = 0, ring = 0; r < svow.nrings; r++)
+            if (svow.rings[r].dnum == dn) {
+                ring = svow.rings[r].ring; /* the first: the near side */
+                break;
+            }
+        if (!ring)
+            continue;
+        for (j = 0; j < ow_wardc.n; j++)
+            if (ow_wardc.ring[j] == ring)
+                break;
+        if (j < ow_wardc.n || ow_wardc.n >= OW_MAXWARDS)
+            continue; /* two such levels on one ring share a ward */
+        /* keep them in order outward */
+        for (j = ow_wardc.n; j > 0 && ow_wardc.ring[j - 1] > ring; j--) {
+            ow_wardc.ring[j] = ow_wardc.ring[j - 1];
+            ow_wardc.dnum[j] = ow_wardc.dnum[j - 1];
+        }
+        ow_wardc.ring[j] = ring;
+        ow_wardc.dnum[j] = dn;
+        ow_wardc.n++;
+    }
+}
+
+/* inner radius of ward i; the wall is OW_WARD_THICK thick, straddling the
+   boundary between its ring and the next, clear of both rings' portals */
+#define OW_WARD_THICK 4
+staticfn int
+ow_ward_r0(int i)
+{
+    return ow_wardc.ring[i] * OW_RING_WIDTH - OW_WARD_THICK / 2;
+}
+
+/* the ward whose wall is at distance 'd' from the centre, or -1 */
+staticfn int
+ow_ward_at_dist(int d)
+{
+    int i;
+
+    ow_wards_load();
+    for (i = 0; i < ow_wardc.n; i++)
+        if (d >= ow_ward_r0(i) && d < ow_ward_r0(i) + OW_WARD_THICK)
+            return i;
+    return -1;
+}
+
+/* is dungeon 'dnum' a level that crosses a ward? */
+boolean
+ow_is_crossing(xint16 dnum)
+{
+    int i, j, r;
+
+    ow_wards_load();
+    if (!ow_wardc.n || dnum < 0)
+        return FALSE;
+    for (i = 0; i < SIZE(ow_crossing_names); i++)
+        if (ow_dnum_named(ow_crossing_names[i]) == dnum) {
+            r = ow_branch_ring(dnum);
+            for (j = 0; j < ow_wardc.n; j++)
+                if (ow_wardc.ring[j] == r)
+                    return TRUE;
+        }
+    return FALSE;
+}
+
+/* which side of the walls <x,y> is on: how many of the wards and the
+   Barrier lie between it and the centre (a spot in a wall counts as
+   beyond it).  Teleporting never changes sides. */
+int
+ow_side(int x, int y)
+{
+    int d, i, n = 0;
+
+    if (!svow.inited)
+        return 0;
+    d = ow_dist(x, y);
+    ow_wards_load();
+    for (i = 0; i < ow_wardc.n; i++)
+        if (d >= ow_ward_r0(i))
+            n++;
+    if (d >= ow_barrier_r0())
+        n++;
+    return n;
+}
+
+/* has the hero been beyond every wall between distances d1 and d2?
+   (the Barrier counts as passed once the hero has entered Gehennom) */
+staticfn boolean ow_walls_passed(int, int);
+
+staticfn boolean
+ow_walls_passed(int d1, int d2)
+{
+    int i, lo = min(d1, d2), hi = max(d1, d2);
+
+    ow_wards_load();
+    for (i = 0; i < ow_wardc.n; i++)
+        if (ow_ward_r0(i) > lo && ow_ward_r0(i) <= hi
+            && !(ow_wards_passed & (1L << i)))
+            return FALSE;
+    if (ow_barrier_r0() > lo && ow_barrier_r0() <= hi
+        && !u.uevent.gehennom_entered)
+        return FALSE;
+    return TRUE;
+}
+
+/* may the hero be moved by magic from <x1,y1> to <x2,y2>: on the same
+   side of the walls, or across only walls that the hero has been past */
+boolean
+ow_magic_crossing_ok(int x1, int y1, int x2, int y2)
+{
+    if (ow_side(x1, y1) == ow_side(x2, y2))
+        return TRUE;
+    return ow_walls_passed(ow_dist(x1, y1), ow_dist(x2, y2));
+}
+
+/* does the rectangle <x0,y0>-<x1,y1>, with a margin, touch a wall (a ward
+   or the Barrier) or lie across one?  Structures are kept clear of them,
+   so that nothing built breaches a wall. */
+boolean
+ow_rect_on_wall(int x0, int y0, int x1, int y1)
+{
+    int nx = max(x0, min(OW_CX, x1)), ny = max(y0, min(OW_CY, y1)),
+        dmin = ow_dist(nx, ny), dmax = 0, d, i;
+    static const int m = 3;
+
+    d = ow_dist(x0, y0), dmax = max(dmax, d);
+    d = ow_dist(x1, y0), dmax = max(dmax, d);
+    d = ow_dist(x0, y1), dmax = max(dmax, d);
+    d = ow_dist(x1, y1), dmax = max(dmax, d);
+    dmin -= m, dmax += m;
+    ow_wards_load();
+    for (i = 0; i < ow_wardc.n; i++)
+        if (dmax >= ow_ward_r0(i) && dmin < ow_ward_r0(i) + OW_WARD_THICK)
+            return TRUE;
+    if (dmax >= ow_barrier_r0() && dmin < ow_barrier_r0() + 5)
+        return TRUE;
+    return FALSE;
+}
+
+/* name of ward i, for messages and farlook */
+staticfn const char *ow_ward_name(int);
+
+staticfn const char *
+ow_ward_name(int i)
+{
+    static char buf[BUFSZ];
+    const char *dn;
+
+    if (i < 0 || i >= ow_wardc.n)
+        return "the ward";
+    if (ow_wardc.dnum[i] == ow_dnum_named("The Oracle"))
+        return "the Delphic Wall";
+    dn = svd.dungeons[ow_wardc.dnum[i]].dname;
+    if (!strncmpi(dn, "Asmodeus", 8))
+        return "the ward of Asmodeus";
+    if (!strncmpi(dn, "Juiblex", 7))
+        return "the ward of Juiblex";
+    if (!strncmpi(dn, "Baalzebub", 9))
+        return "the ward of Baalzebub";
+    if (!strncmpi(dn, "Orcus", 5))
+        return "the ward of Orcus";
+    Sprintf(buf, "the ward of %s", dn);
+    return buf;
+}
+
+/* note the wards that the hero is now beyond, and tell of the next one
+   the first time the hero reaches the ring just inside it */
+staticfn void ow_wards_update(void);
+
+staticfn void
+ow_wards_update(void)
+{
+    int i, d = ow_dist(u.ux, u.uy), ring = ow_ring_at(u.ux, u.uy);
+    char dbuf[BUFSZ];
+
+    ow_wards_load();
+    for (i = 0; i < ow_wardc.n; i++) {
+        if (d >= ow_ward_r0(i) + OW_WARD_THICK)
+            ow_wards_passed |= (1L << i);
+        if (ring == ow_wardc.ring[i] && !(ow_wards_passed & (1L << i))
+            && !(ow_wards_warned & (1L << i)) && !Blind) {
+            ow_wards_warned |= (1L << i);
+            Strcpy(dbuf, svd.dungeons[ow_wardc.dnum[i]].dname);
+            (void) strsubst(dbuf, "The ", "the ");
+            pline("Not far beyond this ring, %s walls off the way onward.",
+                  ow_ward_name(i));
+            pline("The only way past it is through %s.", dbuf);
+        }
+    }
+}
+
+/* the portals of 'dnum' on ring 'ring' nearest to compass 'bearing' (from
+   the centre); FALSE if it has none there */
+staticfn boolean ow_portal_by_bearing(xint16, int, int, coordxy *,
+                                      coordxy *);
+
+staticfn boolean
+ow_portal_by_bearing(xint16 dnum, int ring, int bearing, coordxy *ox,
+                     coordxy *oy)
+{
+    int r, k, best = 9999;
+    boolean found = FALSE;
+
+    for (r = 0; r < svow.nrings; r++) {
+        struct ow_ringinfo *ri = &svow.rings[r];
+
+        if (ri->dnum != dnum || (ring && ri->ring != ring))
+            continue;
+        for (k = 0; k < ri->nportals; k++) {
+            int px, py, diff;
+
+            ow_portal_pos(ri, k, &px, &py);
+            diff = ow_bearing(px, py) - bearing;
+            while (diff > 180)
+                diff -= 360;
+            while (diff < -180)
+                diff += 360;
+            if (diff < 0)
+                diff = -diff;
+            if (diff < best)
+                best = diff, *ox = px, *oy = py, found = TRUE;
+        }
+    }
+    return found;
+}
+
+/* where the hero (or a monster) comes out in the overworld on leaving
+   crossing level 'dnum': by its far portal at the gates beyond the ward,
+   by its stairs at the portals on the near side; the portal last used on
+   that side, or the one nearest in bearing to the one used on the other */
+staticfn void ow_crossing_exit(xint16, boolean, coordxy *, coordxy *);
+staticfn boolean ow_ring_is_gate(const struct ow_ringinfo *);
+
+staticfn void
+ow_crossing_exit(xint16 dnum, boolean far, coordxy *ox, coordxy *oy)
+{
+    struct ow_portalrec *pr = ow_find_portrec(far ? dnum + OW_FARKEY : dnum),
+                        *other = ow_find_portrec(far ? dnum
+                                                     : dnum + OW_FARKEY);
+    int ring = ow_branch_ring(dnum) + (far ? 1 : 0);
+
+    if (pr) {
+        *ox = pr->x, *oy = pr->y;
+        return;
+    }
+    if (!ow_portal_by_bearing(dnum, ring,
+                              other ? ow_bearing(other->x, other->y)
+                                    : rn2(360),
+                              ox, oy)) {
+        ow_place_on_portal(dnum, ox, oy);
+        return;
+    }
+}
+
+/* is this ring of portals the gates on the far side of a ward? */
+staticfn boolean
+ow_ring_is_gate(const struct ow_ringinfo *ri)
+{
+    return (boolean) (ow_is_crossing(ri->dnum)
+                      && ri->ring == ow_branch_ring(ri->dnum) + 1);
+}
+
+/* the hero is stepping into an overworld portal at <x,y> leading to
+   dungeon 'dnum': remember it, so that leaving brings the hero back to
+   it, and whether it is a crossing level's far gate (see goto_level()) */
+static boolean ow_far_entry = FALSE;
+
+void
+ow_note_portal_entry(xint16 dnum, coordxy x, coordxy y)
+{
+    ow_far_entry = (ow_is_crossing(dnum)
+                    && ow_ring_at(x, y) > ow_branch_ring(dnum));
+    ow_note_portal(ow_far_entry ? dnum + OW_FARKEY : dnum, x, y);
+}
+
+/* did the hero come into the current level by a crossing level's far
+   gate?  (asked once, on arrival) */
+boolean
+ow_took_far_gate(void)
+{
+    boolean res = ow_far_entry;
+
+    ow_far_entry = FALSE;
+    return res;
+}
+
 /* is the hero somewhere that counts as Gehennom? */
 boolean
 u_in_gehennom(void)
@@ -403,6 +731,8 @@ ow_biome_at(int x, int y)
         return OWB_PLAZA;
     if (d >= ow_edge_r0())
         return OWB_EDGE;
+    if (ow_ward_at_dist(d) >= 0)
+        return OWB_WARD;
     if (d >= ow_barrier_r0() + 5) {
         /* Gehennom */
         e = ow_fbm(x, y, 40, 505);
@@ -459,7 +789,7 @@ ow_biome_name(int b)
         "blasted borderlands", "mountains of the Barrier",
         "scorched plains of Gehennom", "lava fields of Gehennom",
         "obsidian labyrinth of Gehennom", "caverns of Gehennom",
-        "edge of the world", "sacred plaza",
+        "edge of the world", "sacred plaza", "mountains of a ward",
     };
 
     return (b >= 0 && b < NUM_OW_BIOMES) ? names[b] : "wilderness";
@@ -483,7 +813,7 @@ ow_set_terrain(int x, int y)
     lev->candig = 0;
 
     if (b != OWB_PLAZA && b != OWB_EDGE && b != OWB_BARRIER
-        && b < OWB_HELLPLAIN && ow_on_road(x, y))
+        && b != OWB_WARD && b < OWB_HELLPLAIN && ow_on_road(x, y))
         road = TRUE;
 
     switch (b) {
@@ -575,6 +905,7 @@ ow_set_terrain(int x, int y)
             lev->typ = TREE; /* dead trees */
         break;
     case OWB_BARRIER:
+    case OWB_WARD:
         lev->typ = STONE;
         lev->flavor = OWF_BARRIER;
         lev->lit = 0;
@@ -890,6 +1221,19 @@ ow_init(void)
         }
         ow_add_ring(dn, ring, 0);
         ow_set_dgn_depth(dn, ring + extras[i].levels);
+    }
+
+    /* wards beyond the Oracle and the demon lords' lairs, each with a
+       ring of gates on its far side leading back into the level */
+    ow_wards_on = 1L;
+    {
+        const int crossrings[] = { oracle, asmo, juib, baal, orcus };
+        const int dncross[] = { dn_oracle, dn_asmo, dn_juib, dn_baal,
+                                dn_orcus };
+
+        for (i = 0; i < SIZE(dncross); i++)
+            if (dncross[i] >= 0)
+                ow_add_ring(dncross[i], crossrings[i] + 1, 0);
     }
 
     /* depths of the branch dungeons; stairway branches go one level
@@ -1224,6 +1568,7 @@ ow_maintain(void)
         u.uevent.gehennom_entered = 1;
         record_achievement(ACH_HELL);
     }
+    ow_wards_update();
 }
 
 /*
@@ -2278,9 +2623,8 @@ ow_structures(int cx, int cy, int x0, int y0, int x1, int y1)
 
     if (biome == OWB_BARRIER || biome == OWB_EDGE || ow_dist(mx, my) < 24)
         return;
-    if (ow_past_barrier(x0, y0) != ow_past_barrier(x1, y1)
-        || ow_past_barrier(x0, y1) != ow_past_barrier(x1, y0))
-        return; /* straddles the barrier */
+    if (ow_rect_on_wall(x0, y0, x1, y1))
+        return; /* on or across a ward or the Barrier */
 
     if (hell) {
         if (roll < 40)
@@ -2549,7 +2893,7 @@ ow_rndspot_near(int x, int y, int rad, int tries, coord *cc, boolean safe)
             ny = y + rn2(2 * r + 1) - r;
             if (!isok(nx, ny) || !ow_generated(nx, ny))
                 continue;
-            if (ow_past_barrier(x, y) != ow_past_barrier(nx, ny))
+            if (ow_side(x, y) != ow_side(nx, ny))
                 continue;
             if (ow_want_ring && ow_ring_at(nx, ny) != ow_want_ring)
                 continue;
@@ -2586,15 +2930,21 @@ ow_place_on_portal(xint16 dnum, coordxy *ox, coordxy *oy)
 
 /* a monster is arriving in the overworld by portal or stairs from level
    'from' of some branch: where it comes out, which is the portal the hero
-   last used into that branch (or one of the branch's portals); FALSE if
+   last used into that branch (or one of the branch's portals), or the
+   far-side gates if it left a ward's crossing level by portal; FALSE if
    'from' doesn't hang off the overworld by a ring of portals */
 boolean
-ow_mon_arrival_spot(const d_level *from, coordxy *x, coordxy *y)
+ow_mon_arrival_spot(const d_level *from, boolean by_portal, coordxy *x,
+                    coordxy *y)
 {
     xint16 root;
 
     if (!svow.inited || from->dlevel <= 0 || Is_overworld(from))
         return FALSE;
+    if (ow_is_crossing(from->dnum)) {
+        ow_crossing_exit(from->dnum, by_portal, x, y);
+        return TRUE;
+    }
     root = ow_root_branch(from->dnum);
     if (!ow_find_portrec(root) && !ow_branch_ring(root))
         return FALSE;
@@ -2658,6 +3008,12 @@ ow_arrive(int how)
             ow_note_portal(fromdn, x, y);
         else
             ow_home_altar(&x, &y);
+    } else if (ow_is_crossing(fromdn)) {
+        /* out of a level that crosses a ward: by its far portal to the
+           gates beyond, by its stairs to the near side */
+        ow_crossing_exit(fromdn, how == OWARR_PORTAL, &x, &y);
+        ow_note_portal(how == OWARR_PORTAL ? fromdn + OW_FARKEY : fromdn,
+                       x, y);
     } else {
         ow_place_on_portal(ow_root_branch(fromdn), &x, &y);
     }
@@ -2706,14 +3062,14 @@ ow_rnd_teleport_spot(coordxy fromx, coordxy fromy, coord *cc,
 {
     int tries;
     coordxy x, y;
-    boolean past = ow_past_barrier(fromx, fromy);
+    int past = ow_side(fromx, fromy);
 
     for (tries = 0; tries < 400; tries++) {
         x = fromx + rn2(2 * OW_LOCAL_RX + 1) - OW_LOCAL_RX;
         y = fromy + rn2(2 * OW_LOCAL_RY + 1) - OW_LOCAL_RY;
         if (!isok(x, y) || !ow_generated(x, y))
             continue;
-        if (ow_past_barrier(x, y) != past)
+        if (ow_side(x, y) != past)
             continue;
         if (tries < 350 && levl[x][y].roomno && !mon)
             continue; /* prefer not to pop into shops and temples */
@@ -2731,9 +3087,18 @@ ow_rnd_teleport_spot(coordxy fromx, coordxy fromy, coord *cc,
 int
 ow_max_teleport_ring(void)
 {
-    if (!u.uevent.gehennom_entered && !wizard)
-        return svow.barrier_ring - 1;
-    return svow.max_ring - 1;
+    int i, lim = svow.max_ring - 1;
+
+    if (wizard)
+        return lim;
+    /* not past the Barrier or a ward that the hero hasn't been past */
+    if (!u.uevent.gehennom_entered)
+        lim = svow.barrier_ring - 1;
+    ow_wards_load();
+    for (i = 0; i < ow_wardc.n; i++)
+        if (!(ow_wards_passed & (1L << i)) && ow_wardc.ring[i] < lim)
+            lim = ow_wardc.ring[i];
+    return lim;
 }
 
 /*
@@ -2808,17 +3173,17 @@ boolean
 ow_rnd_monpos(struct monst *mon, mmflags_nht gpflags, coord *cc)
 {
     int tries, x, y;
-    boolean past;
+    int past;
 
     if (!u.ux)
         return FALSE;
-    past = ow_past_barrier(u.ux, u.uy);
+    past = ow_side(u.ux, u.uy);
     for (tries = 0; tries < 200; tries++) {
         x = u.ux + rn2(2 * OW_ACTIVE_RX + 1) - OW_ACTIVE_RX;
         y = u.uy + rn2(2 * OW_ACTIVE_RY + 1) - OW_ACTIVE_RY;
         if (!isok(x, y) || !ow_generated(x, y))
             continue;
-        if (ow_past_barrier(x, y) != past || ow_dist(x, y) < 12)
+        if (ow_side(x, y) != past || ow_dist(x, y) < 12)
             continue;
         if (distmin(x, y, u.ux, u.uy) < 8)
             continue;
@@ -3133,8 +3498,11 @@ ow_flavor_desc(coordxy x, coordxy y, int cmap)
             return "mountainside";
         if (fl == OWF_HELLROCK)
             return "wall of obsidian";
-        if (fl == OWF_BARRIER)
-            return "the Barrier";
+        if (fl == OWF_BARRIER) {
+            int w = ow_ward_at_dist(ow_dist(x, y));
+
+            return (w >= 0) ? ow_ward_name(w) : "the Barrier";
+        }
     }
     return (const char *) 0;
 }
@@ -3222,6 +3590,33 @@ ow_debug_dump(int cx, int cy, int rx, int ry)
                         if (IS_ALTAR(levl[ax][ay].typ))
                             fprintf(fp, "altar %d,%d %d\n", ax, ay,
                                     levl[ax][ay].altarmask);
+            }
+        }
+        {
+            coordxy ax, ay;
+
+            /* the level's map: walls, doors, water and lava, traps */
+            for (ay = 0; ay < ROWNO; ay++) {
+                fputs("map ", fp);
+                for (ax = 0; ax < COLNO; ax++) {
+                    struct rm *lev = &levl[ax][ay];
+                    char c = '.';
+
+                    if (u_at(ax, ay))
+                        c = '@';
+                    else if (t_at(ax, ay))
+                        c = t_at(ax, ay)->ttyp == MAGIC_PORTAL ? 'P' : '^';
+                    else if (lev->typ == STAIRS)
+                        c = '>';
+                    else if (IS_WALL(lev->typ) || lev->typ == STONE)
+                        c = '#';
+                    else if (IS_DOOR(lev->typ))
+                        c = '+';
+                    else if (IS_POOL(lev->typ) || IS_LAVA(lev->typ))
+                        c = '}';
+                    fputc(c, fp);
+                }
+                fputc('\n', fp);
             }
         }
         fclose(fp);
@@ -3385,12 +3780,14 @@ ow_overview_lines(winid win)
             && !svd.dungeons[ri->dnum].dunlev_ureached)
             continue;
         dname = ow_portal_dest_name(ri->dnum);
-        Sprintf(buf, "%sPortals to %s ring the world at depth %d",
-                "      ", dname, (int) ri->ring);
+        Sprintf(buf, "%s%s %s ring the world at depth %d", "      ",
+                ow_ring_is_gate(ri) ? "Gates back into" : "Portals to",
+                dname, (int) ri->ring);
         if (nknown)
             Sprintf(eos(buf), " (%d of %d seen)", nknown, (int) ri->nportals);
         Strcat(buf, ".");
         (void) strsubst(buf, "to The ", "to the ");
+        (void) strsubst(buf, "into The ", "into the ");
         add_menu_str(win, buf);
     }
     if (onow && u.ux) {
@@ -3492,7 +3889,7 @@ ow_world_dump(void)
 {
     static const char bch[NUM_OW_BIOMES] = {
         '.', 't', 'T', 'M', 'h', '~', ',', '*', ':', 'r', '_', '#', 'x',
-        'L', 'z', 'c', ' ', '@'
+        'L', 'z', 'c', ' ', '@', '%'
     };
     const char *fname = getenv("OWHACK_WORLDMAP");
     FILE *fp;
@@ -3549,7 +3946,7 @@ ow_nearest_portal(coordxy x, coordxy y, coordxy *px, coordxy *py,
     int r, k, qx, qy, bx = 0, by = 0;
     long d, best = -1L;
     xint16 bdnum = -1;
-    boolean past = ow_past_barrier(x, y);
+    int past = ow_side(x, y);
 
     if (!svow.inited)
         return FALSE;
@@ -3560,7 +3957,7 @@ ow_nearest_portal(coordxy x, coordxy y, coordxy *px, coordxy *py,
             continue;
         for (k = 0; k < ri->nportals; k++) {
             ow_portal_pos(ri, k, &qx, &qy);
-            if (ow_past_barrier(qx, qy) != past)
+            if (ow_side(qx, qy) != past)
                 continue;
             d = (long) (qx - x) * (qx - x) + (long) (qy - y) * (qy - y);
             if (best < 0L || d < best)
@@ -3596,8 +3993,7 @@ ow_town_site(int cx, int cy, int *tx, int *ty)
     if (biome == OWB_BARRIER || biome == OWB_EDGE || ow_dist(mx, my) < 24
         || ow_in_gehennom(mx, my))
         return FALSE;
-    if (ow_past_barrier(x0, y0) != ow_past_barrier(x1, y1)
-        || ow_past_barrier(x0, y1) != ow_past_barrier(x1, y0))
+    if (ow_rect_on_wall(x0, y0, x1, y1))
         return FALSE;
     if (roll >= 110 || biome == OWB_MOUNTAIN || biome == OWB_LAKE
         || biome == OWB_SWAMP || biome == OWB_BARRENS)

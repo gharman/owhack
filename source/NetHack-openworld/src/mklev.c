@@ -2280,6 +2280,16 @@ mkstairs(
             make_engr_at(x, y, "Abandon hope, all ye who enter here",
                          NULL, 0L, BURN);
         }
+        /* likewise the way down from a level that crosses a ward (the
+           Oracle's, a demon lord's lair) leads out beyond the ward */
+        if (!up && ow_is_crossing(u.uz.dnum) && !t_at(x, y)) {
+            struct trap *wp;
+
+            levl[x][y].typ = ROOM;
+            mkportal(x, y, 0, 1);
+            if ((wp = t_at(x, y)) != 0)
+                wp->tseen = 1;
+        }
         return;
     }
 

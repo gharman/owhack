@@ -584,7 +584,8 @@ mon_arrive(struct monst *mtmp, int when)
         && (xyloc == MIGR_PORTAL || xyloc == MIGR_STAIRS_UP
             || xyloc == MIGR_STAIRS_DOWN || xyloc == MIGR_LADDER_UP
             || xyloc == MIGR_LADDER_DOWN || xyloc == MIGR_SSTAIRS)
-        && ow_mon_arrival_spot(&fromdlev, &xlocale, &ylocale))
+        && ow_mon_arrival_spot(&fromdlev, xyloc == MIGR_PORTAL, &xlocale,
+                               &ylocale))
         xyloc = MIGR_APPROX_XY;
 
     switch (xyloc) {

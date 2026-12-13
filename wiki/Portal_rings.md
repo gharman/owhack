@@ -9,7 +9,10 @@ Dungeons of Doom. Places marked *(some games)* exist only in some games, as
 in the variants they come from.
 
 Each portal stands in a circle of standing stones with its destination
-engraved beside it; step on it and confirm. Leaving the branch by its up
+engraved beside it; step on it and confirm. The Oracle and the lairs of
+Asmodeus, Juiblex, Baalzebub and Orcus also have a ring of gates one ring
+further out, beyond the [ward](Open_world.md#wards) that you can only
+cross by going through them. Leaving the branch by its up
 stairs or its portal brings you back to the very portal you came in by.
 `#overview` (Ctrl-O) lists the rings you have found; the
 [Cartographer](Cartographer.md)'s *triangulate* technique and the

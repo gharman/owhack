@@ -91,6 +91,10 @@ The world ([The open world](wiki/Open_world.md),
   ring at its usual depth, and leaving one brings you back to the portal
   you used. Gehennom is the outermost rings, walled off by the Barrier;
   you get in through the Castle and the Valley as usual.
+* You can't walk around the Oracle or the demon lords' lairs. A ward, an
+  impassable ring of mountains, stands just beyond each one, and the
+  only way past is through the level, as it is in NetHack
+  ([Wards](wiki/Open_world.md#wards)).
 * You win by offering the Amulet on your god's high altar at the centre.
   There are no Elemental or Astral Planes.
 * Level teleport moves you between rings, digging down only makes a pit,

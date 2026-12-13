@@ -2450,6 +2450,12 @@ extern int ow_bearing(int, int);
 extern void ow_polar(int, int, int *, int *);
 extern boolean ow_in_gehennom(int, int);
 extern boolean ow_past_barrier(int, int);
+extern boolean ow_is_crossing(xint16);
+extern int ow_side(int, int);
+extern boolean ow_magic_crossing_ok(int, int, int, int);
+extern boolean ow_rect_on_wall(int, int, int, int);
+extern void ow_note_portal_entry(xint16, coordxy, coordxy);
+extern boolean ow_took_far_gate(void);
 extern boolean u_in_gehennom(void);
 extern void ow_levtele_within(int);
 extern boolean ow_under_roof(coordxy, coordxy);
@@ -2475,7 +2481,7 @@ extern boolean ow_is_high_altar(coordxy, coordxy);
 extern void ow_home_altar(coordxy *, coordxy *);
 extern void mkoverworld(void);
 extern void ow_arrive(int);
-extern boolean ow_mon_arrival_spot(const d_level *, coordxy *,
+extern boolean ow_mon_arrival_spot(const d_level *, boolean, coordxy *,
                                    coordxy *);
 extern boolean ow_rnd_teleport_spot(coordxy, coordxy, coord *,
                                     struct monst *);

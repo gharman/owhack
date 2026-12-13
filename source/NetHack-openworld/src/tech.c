@@ -4539,11 +4539,9 @@ waymark_spot_ok(coordxy x, coordxy y)
     if (!In_overworld)
         return teleok(x, y, FALSE);
     /* the open world: the mark can be far away, beyond the reach of an
-       ordinary teleport, but not on the far side of the Gehennom barrier
-       until the hero has been there */
-    if (!ow_generated(x, y)
-        || (ow_past_barrier(u.ux, u.uy) != ow_past_barrier(x, y)
-            && !u.uevent.gehennom_entered))
+       ordinary teleport, but not on the far side of a ward or the
+       Gehennom barrier until the hero has been past it */
+    if (!ow_generated(x, y) || !ow_magic_crossing_ok(u.ux, u.uy, x, y))
         return FALSE;
     if ((t = t_at(x, y)) != 0 && t->ttyp != VIBRATING_SQUARE
         && !((is_pit(t->ttyp) || is_hole(t->ttyp)) && (Levitation || Flying)))

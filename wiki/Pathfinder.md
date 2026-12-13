@@ -28,7 +28,8 @@
   want and you arrive on that ring. The usual limits apply:
   * not while carrying the Amulet of Yendor, nor in Sokoban ("You feel
     very disoriented for a moment.");
-  * not past the Barrier into Gehennom until you have entered Gehennom
+  * not past a [ward](Open_world.md#wards) until you have been past it,
+    nor past the Barrier into Gehennom until you have entered Gehennom
     the proper way (you are stopped at the ring before it);
   * not out of One-eyed Sam's Market, which forbids level teleporting.
   The usual invoke timeout applies.

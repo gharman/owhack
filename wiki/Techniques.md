@@ -133,7 +133,7 @@ Not while stunned, confused or hallucinating, nor engulfed.
   here.
 * **It won't take you** off a no-teleport level, nor while you carry the
   Amulet of Yendor (*You feel your waymark calling, but the Amulet keeps
-  you here.*), nor across the Barrier into Gehennom before you have been
+  you here.*), nor across a [ward](Open_world.md#wards) or the Barrier into Gehennom before you have been
   there.
 
 ### Ghost

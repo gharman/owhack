@@ -1808,6 +1808,11 @@ goto_level(
         for (ttrap = gf.ftrap; ttrap; ttrap = ttrap->ntrap)
             if (ttrap->ttyp == MAGIC_PORTAL)
                 break;
+        /* open world: a level that crosses a ward has a portal out to the
+           far side; arrive there only if coming in by a far-side gate */
+        if (Is_overworld(&u.uz0) && ow_is_crossing(u.uz.dnum)
+            && !ow_took_far_gate())
+            ttrap = (struct trap *) 0;
 
         if (!ttrap && Is_overworld(&u.uz0)) {
             /* open world: arrived through an overworld portal into a

@@ -57,6 +57,7 @@ enum ow_biome {
     OWB_HELLCAVE,    /* Gehennom: caverns */
     OWB_EDGE,        /* the edge of the world */
     OWB_PLAZA,       /* the sacred plaza at the center */
+    OWB_WARD,        /* impassable wall that only a special level crosses */
     NUM_OW_BIOMES
 };
 
@@ -98,6 +99,21 @@ struct ow_state {
     boolean lt_exact;            /* land exactly at lt_x,lt_y */
     long spare[8];
 };
+
+/*
+ * Wards: impassable rings of mountain like the Barrier, each just outside
+ * the ring of portals to a level that the classic game made the hero walk
+ * through (the Oracle and the demon lords' lairs).  The only way past is
+ * through that level: in by its portals, out by a portal where its down
+ * stairs were, to a ring of gates on the far side.  Games begun before
+ * wards existed have none.  These live in ow_state's spare fields so that
+ * older saved games still load.
+ */
+#define OW_MAXWARDS     8
+#define ow_wards_on     svow.spare[0] /* wards exist in this game */
+#define ow_wards_passed svow.spare[1] /* bit i: hero has been past ward i */
+#define ow_wards_warned svow.spare[2] /* bit i: hero told about ward i */
+#define OW_FARKEY       1000 /* portrec key offset for far-side gates */
 
 /* how the hero is arriving in the overworld (ow_arrive()) */
 enum ow_arrivals {

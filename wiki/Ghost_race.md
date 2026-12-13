@@ -44,7 +44,8 @@ boulders**, but:
 * **Most walls that stop xorns and other wall-walkers don't stop a
   ghost**: Goblin Town's rock, the black market's walls, the Nightmare's
   lair. **Only these resist it**: Sokoban's walls (*The Sokoban walls
-  resist your ability.*), the Barrier and the edge of the world, the
+  resist your ability.*), the Barrier, the [wards](Open_world.md#wards)
+  and the edge of the world, the
   Wizard's Tower, Vlad's Tower, the Sanctum and the endgame.
 * **Only a deliberate step takes you into solid matter.** Travel (`_`)
   never plans a route through it, and travel and running (`G`, shift and a

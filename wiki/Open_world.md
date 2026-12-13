@@ -90,6 +90,35 @@ it.
 * Your **Quest** is a branch like any other; the leader's call comes when
   you first reach its ring.
 
+## Wards
+
+In NetHack you can't miss the Oracle or the demon lords' lairs: they are
+on the only way down. Here, each of them has a **ward** just beyond its
+ring of portals: a ring of impassable, undiggable mountains like the
+Barrier. The one beyond the Oracle is **the Delphic Wall**; in Gehennom
+there are the wards of **Asmodeus, Juiblex, Baalzebub and Orcus**.
+
+* **The only way past a ward is through its level.** Go in by one of the
+  level's portals and you arrive at its up stairs, as before. Its down
+  stairs are replaced by a portal that opens onto a **ring of gates** just
+  beyond the ward. You don't have to kill the Oracle or the demon lord,
+  only cross the level.
+* The gates lead back into the level, at that portal; its up stairs take
+  you back out to the near side, at the portal you came in by.
+* The first time you reach a ward's ring, you are told about it: *Not far
+  beyond this ring, the Delphic Wall walls off the way onward. The only
+  way past it is through the Oracle.*
+* Teleporting never crosses a ward. **You can't level-teleport past a
+  ward**, or use a waymark beyond one, until you have been past it. Once
+  you have, both work across it.
+* Two of these levels on the same ring share one ward; either of them
+  takes you across.
+* Beyond the Delphic Wall are Sokoban, the Big Room, your Quest, Medusa
+  and everything else further out. The Mines, Goblin Town and the Mall
+  stay inside it.
+* `#overview` lists the gates as *Gates back into the Oracle*.
+* Games started before wards were added have none.
+
 ## Gehennom
 
 The outermost rings are Gehennom itself (scorched plains, lava fields,

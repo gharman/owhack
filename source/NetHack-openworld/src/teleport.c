@@ -419,7 +419,7 @@ tele_jump_ok(coordxy x1, coordxy y1, coordxy x2, coordxy y2)
         /* only as far as the neighborhood, only onto land that exists,
            and never through the barrier walling off Gehennom */
         if (!ow_generated(x2, y2)
-            || ow_past_barrier(x1, y1) != ow_past_barrier(x2, y2))
+            || ow_side(x1, y1) != ow_side(x2, y2))
             return FALSE;
         if (x1 && (dx > OW_LOCAL_RX || -dx > OW_LOCAL_RX
                    || dy > OW_LOCAL_RY || -dy > OW_LOCAL_RY))
@@ -1584,7 +1584,7 @@ domagicportal(struct trap *ttmp)
         }
         /* remember which of the ring's portals was used, so that leaving
            the branch brings the hero back here */
-        ow_note_portal(target_level.dnum, ttmp->tx, ttmp->ty);
+        ow_note_portal_entry(target_level.dnum, ttmp->tx, ttmp->ty);
     }
 
     /* coming back from tutorial doesn't trigger stunning */
@@ -1971,7 +1971,7 @@ rloc(
             x = lcx + rn2(2 * OW_LOCAL_RX + 1) - OW_LOCAL_RX;
             y = lcy + rn2(2 * OW_LOCAL_RY + 1) - OW_LOCAL_RY;
             if (!isok(x, y) || !ow_generated(x, y)
-                || ow_past_barrier(x, y) != ow_past_barrier(lcx, lcy))
+                || ow_side(x, y) != ow_side(lcx, lcy))
                 continue;
         } else {
             x = rnd(COLNO - 1); /* 1..COLNO-1 */
@@ -2000,7 +2000,7 @@ rloc(
             candy[i + j] = cc;
         }
         x = candy[i].x, y = candy[i].y;
-        if (In_overworld && ow_past_barrier(x, y) != ow_past_barrier(lcx, lcy))
+        if (In_overworld && ow_side(x, y) != ow_side(lcx, lcy))
             continue;
         if (rloc_pos_ok(x, y, mtmp)) {
             free((genericptr_t) candy);
@@ -2267,7 +2267,7 @@ rloco(struct obj *obj)
             tx = cx + rn2(2 * OW_LOCAL_RX + 1) - OW_LOCAL_RX;
             ty = cy + rn2(2 * OW_LOCAL_RY + 1) - OW_LOCAL_RY;
             if (!isok(tx, ty) || !ow_generated(tx, ty)
-                || ow_past_barrier(tx, ty) != ow_past_barrier(cx, cy)) {
+                || ow_side(tx, ty) != ow_side(cx, cy)) {
                 tx = cx, ty = cy;
                 if (!--try_limit)
                     break;
