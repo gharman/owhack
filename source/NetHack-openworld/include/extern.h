@@ -2460,6 +2460,7 @@ extern void ow_note_portal_entry(xint16, coordxy, coordxy);
 extern boolean ow_took_far_gate(void);
 extern boolean ow_pick_cache_chunk(int, int *, int *);
 extern boolean ow_find_cache(int, int, coordxy *, coordxy *);
+extern void ow_explore_xp(int, int);
 extern boolean u_in_gehennom(void);
 extern void ow_levtele_within(int);
 extern boolean ow_under_roof(coordxy, coordxy);

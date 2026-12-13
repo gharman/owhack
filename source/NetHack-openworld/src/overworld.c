@@ -50,6 +50,7 @@ staticfn void ow_portal_pos(const struct ow_ringinfo *, int, int *, int *);
 staticfn void ow_make_portal_sites(int, int, int, int);
 staticfn void ow_structures(int, int, int, int, int, int);
 staticfn void ow_populate(int, int, int, int, int, int);
+staticfn void ow_chart_chunk(void);
 staticfn boolean ow_chunk_has_cache(int, int);
 staticfn void ow_bury_cache(int, int, int, int, int, int);
 staticfn void ow_fill_cache(struct obj *, int);
@@ -397,8 +398,11 @@ ow_wards_update(void)
 
     ow_wards_load();
     for (i = 0; i < ow_wardc.n; i++) {
-        if (d >= ow_ward_r0(i) + OW_WARD_THICK)
+        if (d >= ow_ward_r0(i) + OW_WARD_THICK
+            && !(ow_wards_passed & (1L << i))) {
             ow_wards_passed |= (1L << i);
+            ow_explore_xp(10 * (ow_wardc.ring[i] + 1), ow_wardc.ring[i] + 1);
+        }
         if (ring == ow_wardc.ring[i] && !(ow_wards_passed & (1L << i))
             && !(ow_wards_warned & (1L << i)) && !Blind) {
             ow_wards_warned |= (1L << i);
@@ -492,6 +496,9 @@ ow_note_portal_entry(xint16 dnum, coordxy x, coordxy y)
 {
     ow_far_entry = (ow_is_crossing(dnum)
                     && ow_ring_at(x, y) > ow_branch_ring(dnum));
+    /* a Cartographer's first visit to a place */
+    if (dnum >= 0 && dnum < svn.n_dgns && !svd.dungeons[dnum].dunlev_ureached)
+        ow_explore_xp(5 * ow_ring_at(x, y), ow_ring_at(x, y));
     ow_note_portal(ow_far_entry ? dnum + OW_FARKEY : dnum, x, y);
 }
 
@@ -504,6 +511,113 @@ ow_took_far_gate(void)
 
     ow_far_entry = FALSE;
     return res;
+}
+
+/* ------------------------------------------------------------------ */
+/* charting: the Cartographer's experience for exploring               */
+/* ------------------------------------------------------------------ */
+
+#define OW_CHARTED 0x80 /* genmap flag: the hero has charted this chunk */
+
+/* a Cartographer's discovery at ring 'ring' worth 'base' experience
+   points; worth less, and then nothing, once the hero's level is well
+   past the ring, so that the shallow rings can't be milked */
+staticfn int
+ow_explore_taper(int base, int ring)
+{
+    int over = u.ulevel - (ring + 3);
+
+    if (over <= 0)
+        return base;
+    if (over >= 4)
+        return 0;
+    return base * (4 - over) / 4;
+}
+
+/* give a Cartographer experience for a discovery (see above) */
+void
+ow_explore_xp(int base, int ring)
+{
+    int xp;
+
+    if (!Role_if(PM_CARTOGRAPHER) || base <= 0)
+        return;
+    if ((xp = ow_explore_taper(base, ring)) > 0) {
+        more_experienced(xp, 0);
+        newexplevel();
+    }
+}
+
+/*
+ * A Cartographer charts each 32x32 stretch of the world on first coming
+ * within 8 squares of its middle, for experience: more for deeper rings
+ * (ring + ring^2/4), for wilder land (half for towns, one and a half
+ * times for deep forest, swamp, tundra, desert, mountain caves and the
+ * borderlands, double for ruins and Gehennom), less for each stretch of
+ * the same ring already charted, and none once the hero's level is far
+ * past the ring (ow_explore_taper()).  Magic mapping doesn't count: the
+ * hero has to go there.
+ */
+staticfn void
+ow_chart_chunk(void)
+{
+    int cx, cy, mx, my, ring, b, k, half, xp, nroom = 0, i, j, x, y;
+
+    if (!Role_if(PM_CARTOGRAPHER) || !u.ux || Blind || Hallucination)
+        return;
+    cx = u.ux / OW_CHUNK, cy = u.uy / OW_CHUNK;
+    if (!svow.genmap[cx][cy] || (svow.genmap[cx][cy] & OW_CHARTED))
+        return;
+    mx = cx * OW_CHUNK + OW_CHUNK / 2, my = cy * OW_CHUNK + OW_CHUNK / 2;
+    if (dist2(u.ux, u.uy, mx, my) > 8 * 8)
+        return;
+    svow.genmap[cx][cy] |= OW_CHARTED;
+    ring = ow_ring_at(mx, my);
+    b = ow_biome_at(mx, my);
+    for (x = cx * OW_CHUNK; x < (cx + 1) * OW_CHUNK && x < COLNO; x++)
+        for (y = cy * OW_CHUNK; y < (cy + 1) * OW_CHUNK && y < ROWNO; y++)
+            if (isok(x, y) && levl[x][y].roomno)
+                nroom++;
+    switch (b) {
+    case OWB_PLAZA:
+    case OWB_EDGE:
+        return;
+    case OWB_DEEPFOREST:
+    case OWB_SWAMP:
+    case OWB_TUNDRA:
+    case OWB_DESERT:
+    case OWB_MOUNTAIN:
+    case OWB_BARRENS:
+        half = 3;
+        break;
+    case OWB_RUINS:
+    case OWB_HELLPLAIN:
+    case OWB_HELLLAVA:
+    case OWB_HELLMAZE:
+    case OWB_HELLCAVE:
+        half = 4;
+        break;
+    default:
+        half = 2;
+        break;
+    }
+    if (nroom > 60) /* mostly town */
+        half = 1;
+    /* how much of this ring has been charted already */
+    for (k = 0, i = 0; i < OW_NCHUNKS; i++)
+        for (j = 0; j < OW_NCHUNKS; j++)
+            if ((svow.genmap[i][j] & OW_CHARTED) && (i != cx || j != cy)
+                && ow_ring_at(i * OW_CHUNK + OW_CHUNK / 2,
+                              j * OW_CHUNK + OW_CHUNK / 2) == ring)
+                k++;
+    xp = (ring + ring * ring / 4) * half / 2;
+    xp = xp * 6 / (6 + k);
+    if ((xp = ow_explore_taper(xp, ring)) > 0) {
+        if (flags.verbose)
+            You("chart the %s here.", ow_biome_name(b));
+        more_experienced(xp, 0);
+        newexplevel();
+    }
 }
 
 /* is the hero somewhere that counts as Gehennom? */
@@ -1491,6 +1605,7 @@ ow_maintain(void)
             lastux = u.ux, lastuy = u.uy;
             if (flags.compass)
                 disp.botl = TRUE; /* compass bearing and distance */
+            ow_chart_chunk();
         }
     }
     ring = ow_ring_at(u.ux, u.uy);

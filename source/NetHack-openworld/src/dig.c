@@ -2140,6 +2140,14 @@ unearth_objs(int x, int y)
                 obj_extract_self(otmp);
                 if (otmp->timed)
                     (void) stop_timer(ROT_ORGANIC, obj_to_any(otmp));
+                /* open world: a cache of buried treasure is found; a
+                   Cartographer who dug it up learns from it */
+                if (otmp->otyp == CHEST && otmp->corpsenm == OW_CACHE_TAG) {
+                    otmp->corpsenm = NON_PM;
+                    if (In_overworld && distu(x, y) <= 2)
+                        ow_explore_xp(3 * ow_ring_at(x, y),
+                                      ow_ring_at(x, y));
+                }
                 place_object(otmp, x, y);
                 stackobj(otmp);
             }

@@ -102,6 +102,32 @@ It is small at first (radius 2) and grows to 7 at level 30. In the
 open world it quietly fills in mountain faces and cave mouths you walk
 past; in a dark cave or maze it keeps the walls around you on the map.
 
+### Charting
+
+Cartographers gain **experience for exploring the open world**. Each 32 × 32
+stretch of land is charted the first time you come within 8 squares of its
+middle (*You chart the deep forest here.*); you have to go there, so magic
+mapping and clairvoyance don't count, and nothing is charted while you are
+blind or hallucinating.
+
+| | |
+|---|---|
+| Base | ring + ring²/4 points: 1 in ring 1, 11 in ring 5, 35 in ring 10, 120 in ring 20, 440 in ring 40 |
+| Land | half for a town; normal for meadows, woods, hills and lakes; one and a half times for deep forest, swamp, tundra, desert, mountains and the borderlands; double for ruins and Gehennom |
+| The same ring again | the k-th stretch charted in a ring is worth 6/(6 + k) of the base, so each ring runs dry and the points are out at the frontier |
+| Your level | full value up to the ring + 3, then a quarter less for each level beyond, and nothing from the ring + 7 on (so ring 3 stops helping at level 10) |
+
+There are one-time bonuses too, with the same limit by level:
+
+* 5 × ring for entering a branch for the first time;
+* 10 × ring for getting past a [ward](Open_world.md#wards) (the ring just
+  beyond it);
+* 3 × ring for digging up a cache of [buried treasure](Buried_treasure.md).
+
+Explored widely and at increasing depth, the open world alone should take a
+Cartographer to about level 10–12; after that, the levels have to be
+fought for, like everyone else's.
+
 ## Techniques
 
 See [Techniques](Techniques.md#cartographer) for full details.
@@ -125,6 +151,9 @@ See [Techniques](Techniques.md#cartographer) for full details.
 
 ## Strategy
 
+* **Explore.** Charting gives you experience your fighting can't yet,
+  and the rings run dry, so keep pushing outward rather than circling a
+  safe ring.
 * **Getting around.** The open world is big. The
   [sextant](Sextant.md) tells you where the portals of every ring you know
   about are; *triangulate* finds the nearest portal and town even on a ring
