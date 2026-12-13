@@ -621,7 +621,8 @@ impossible(const char *s, ...)
     if (program_state.something_worth_saving)
         Strcat(pbuf2, "  (Saving and reloading may fix this problem.)");
     pline("%s", pbuf2);
-    pline("Please report these messages at %s.", VARIANT_BUGS_URL);
+    pline("Please report these messages as a bug (see '?', "
+          "\"Support information\").");
     if (sysopt.support) {
         pline("Alternatively, contact local support: %s", sysopt.support);
     }

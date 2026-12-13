@@ -2584,6 +2584,24 @@ ow_place_on_portal(xint16 dnum, coordxy *ox, coordxy *oy)
     ow_home_altar(ox, oy);
 }
 
+/* a monster is arriving in the overworld by portal or stairs from level
+   'from' of some branch: where it comes out, which is the portal the hero
+   last used into that branch (or one of the branch's portals); FALSE if
+   'from' doesn't hang off the overworld by a ring of portals */
+boolean
+ow_mon_arrival_spot(const d_level *from, coordxy *x, coordxy *y)
+{
+    xint16 root;
+
+    if (!svow.inited || from->dlevel <= 0 || Is_overworld(from))
+        return FALSE;
+    root = ow_root_branch(from->dnum);
+    if (!ow_find_portrec(root) && !ow_branch_ring(root))
+        return FALSE;
+    ow_place_on_portal(root, x, y);
+    return TRUE;
+}
+
 /*
  * The hero is arriving in the overworld from 'from' (u.uz0).  Put the
  * hero where they belong: back at the portal they left through, at the

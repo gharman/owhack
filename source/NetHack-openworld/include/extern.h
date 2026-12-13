@@ -2475,6 +2475,8 @@ extern boolean ow_is_high_altar(coordxy, coordxy);
 extern void ow_home_altar(coordxy *, coordxy *);
 extern void mkoverworld(void);
 extern void ow_arrive(int);
+extern boolean ow_mon_arrival_spot(const d_level *, coordxy *,
+                                   coordxy *);
 extern boolean ow_rnd_teleport_spot(coordxy, coordxy, coord *,
                                     struct monst *);
 extern int ow_max_teleport_ring(void);

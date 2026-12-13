@@ -577,6 +577,16 @@ mon_arrive(struct monst *mtmp, int when)
     } else
         wander = 0;
 
+    /* open world: a monster coming out of a branch by its stairs or
+       portal appears at the overworld portal that leads into it (the
+       overworld has no stairs, and many portals) */
+    if (In_overworld
+        && (xyloc == MIGR_PORTAL || xyloc == MIGR_STAIRS_UP
+            || xyloc == MIGR_STAIRS_DOWN || xyloc == MIGR_LADDER_UP
+            || xyloc == MIGR_LADDER_DOWN || xyloc == MIGR_SSTAIRS)
+        && ow_mon_arrival_spot(&fromdlev, &xlocale, &ylocale))
+        xyloc = MIGR_APPROX_XY;
+
     switch (xyloc) {
     case MIGR_APPROX_XY: /* {x,y}locale set above */
         break;
@@ -639,6 +649,17 @@ mon_arrive(struct monst *mtmp, int when)
             /* debugfuzzer returns from or enters another branch */
             xlocale = stway->sx, ylocale = stway->sy;
             break;
+        } else if (Is_overworld(&fromdlev)) {
+            /* open world: came through an overworld portal into a branch
+               whose own connection is a staircase (as the hero does, see
+               goto_level()); appear there */
+            for (stway = gs.stairs; stway; stway = stway->next)
+                if (stway->tolev.dnum != u.uz.dnum)
+                    break;
+            if (stway) {
+                xlocale = stway->sx, ylocale = stway->sy;
+                break;
+            }
         } else if (!(u.uevent.qexpelled
                      && (Is_qstart(&u.uz0) || Is_qstart(&u.uz)))) {
             impossible("mon_arrive: no corresponding portal?");

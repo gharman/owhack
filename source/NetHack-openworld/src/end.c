@@ -428,8 +428,8 @@ panic VA_DECL(const char *, str)
 #ifndef MICRO
 #ifdef NOTIFY_NETHACK_BUGS
     if (!wizard)
-        raw_printf("Report the following error at \"%s\".",
-                   VARIANT_BUGS_URL);
+        raw_print("Please report the following error as a bug in "
+                  VARIANT_NAME " (its README says where).");
     else if (program_state.something_worth_saving)
         raw_print("\nError save file being written.\n");
 #else /* !NOTIFY_NETHACK_BUGS */
